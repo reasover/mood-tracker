@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .mood-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .mood-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .mood-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .mood-btn.selected {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .current-mood {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .mood-history {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .mood-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .mood-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .clear-btn {
+            background: rgba(255, 99, 99, 0.3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-btn:hover {
+            background: rgba(255, 99, 99, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ How are you feeling?</h1>
+        
+        <div class="mood-buttons">
+            <button class="mood-btn" data-mood="happy" onclick="selectMood('😊', 'Happy')">😊</button>
+            <button class="mood-btn" data-mood="sad" onclick="selectMood('😢', 'Sad')">😢</button>
+            <button class="mood-btn" data-mood="excited" onclick="selectMood('🤩', 'Excited')">🤩</button>
+            <button class="mood-btn" data-mood="calm" onclick="selectMood('😌', 'Calm')">😌</button>
+            <button class="mood-btn" data-mood="angry" onclick="selectMood('😠', 'Angry')">😠</button>
+            <button class="mood-btn" data-mood="tired" onclick="selectMood('😴', 'Tired')">😴</button>
+        </div>
+        
+        <div class="current-mood" id="currentMood">
+            <h3>Current Mood</h3>
+            <p id="moodDisplay">Select a mood above!</p>
+        </div>
+        
+        <div class="mood-history">
+            <h3>Today's Mood Journey</h3>
+            <div id="historyList">
+                <p style="opacity: 0.7;">Your mood history will appear here...</p>
+            </div>
+            <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+        </div>
+    </div>
+
+    <script>
+        let moodHistory = [];
+        let currentMoodElement = null;
+        
+        function selectMood(emoji, moodName) {
+            // Remove previous selection
+            if (currentMoodElement) {
+                currentMoodElement.classList.remove('selected');
+            }
+            
+            // Find and highlight the clicked button
+            const clickedBtn = event.target;
+            clickedBtn.classList.add('selected');
+            currentMoodElement = clickedBtn;
+            
+            // Update current mood display
+            const moodDisplay = document.getElementById('moodDisplay');
+            moodDisplay.innerHTML = `<span style="font-size: 2em;">${emoji}</span><br>Feeling ${moodName}!`;
+            
+            // Add to history
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            moodHistory.unshift({
+                emoji: emoji,
+                mood: moodName,
+                time: timeString
+            });
+            
+            // Update history display
+            updateHistoryDisplay();
+            
+            // Add a little celebration effect
+            clickedBtn.style.animation = 'none';
+            setTimeout(() => {
+                clickedBtn.style.animation = 'pulse 0.6s ease-in-out';
+            }, 10);
+        }
+        
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (moodHistory.length === 0) {
+                historyList.innerHTML = '<p style="opacity: 0.7;">Your mood history will appear here...</p>';
+                return;
+            }
+            
+            historyList.innerHTML = moodHistory.map(entry => 
+                `<div class="mood-entry">
+                    <span>${entry.emoji} ${entry.mood}</span>
+                    <span style="opacity: 0.7; font-size: 0.9em;">${entry.time}</span>
+                </div>`
+            ).join('');
+        }
+        
+        function clearHistory() {
+            moodHistory = [];
+            updateHistoryDisplay();
+            
+            // Also clear current selection
+            if (currentMoodElement) {
+                currentMoodElement.classList.remove('selected');
+                currentMoodElement = null;
+            }
+            
+            document.getElementById('moodDisplay').innerHTML = 'Select a mood above!';
+        }
+        
+        // Add some CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.2); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
